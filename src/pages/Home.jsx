@@ -21,8 +21,16 @@ export default function Home() {
   // Parallax effect: background moves slower
   const y = useTransform(scrollYProgress, [0, 1], ['0%', '40%'])
 
-  // ✅ NEW: Define the image source logic
-  const heroImageSrc = "url('/hero.jpg'), url('https://picsum.photos/seed/commandtech/1920/1080')"
+  // Hero image source: Uses local image path
+  const heroImageSrc = "url('/hero.jpg')"
+
+  // Service Background Images (Uses local image paths)
+  const serviceBackgrounds = {
+    defense: 'url(/defense.jpg)',
+    cyber: 'url(/cyber.jpg)',
+    telecom: 'url(/telecom.jpg)',
+    infra: 'url(/infra.jpg)',
+  };
 
   return (
     <div>
@@ -31,7 +39,6 @@ export default function Home() {
         {/* Background parallax layer */}
         <motion.div
           style={{
-            // ✅ Use the variable: tries to load local /hero.jpg first, then the remote URL
             backgroundImage: heroImageSrc, 
             backgroundSize: 'cover',
             backgroundPosition: 'center',
@@ -83,19 +90,19 @@ export default function Home() {
               through cutting-edge technology and global collaboration.
             </motion.p>
 
-            {/* CTA Buttons - UPDATED BUTTON STYLES */}
+            {/* CTA Buttons - Using Hash Routing links */}
             <motion.div variants={fadeInUp} className="mt-8 flex flex-wrap gap-4">
-              {/* Primary CTA - Added btn-pulse class, retained gradient fill */}
+              {/* Primary CTA */}
               <a
-                href="/products"
+                href="/#/products" 
                 className="inline-block bg-gradient-to-r from-gatec-accent to-gatec-accent-light text-white px-8 py-3 rounded-md font-semibold shadow-md hover:shadow-lg hover:from-gatec-accent-light hover:to-gatec-accent transition-all duration-300 relative overflow-hidden btn-pulse"
               >
                 Explore Solutions
               </a>
 
-              {/* Secondary CTA - Changed to dark fill with accent border */}
+              {/* Secondary CTA */}
               <a
-                href="/contact"
+                href="/#/contact" 
                 className="inline-block border-2 border-gatec-accent-light bg-gatec-navy/50 text-gatec-accent-light px-8 py-3 rounded-md font-semibold hover:bg-gatec-accent hover:text-white transition-all duration-300 shadow-md"
               >
                 Contact Us
@@ -120,96 +127,133 @@ export default function Home() {
         </motion.h2>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-10">
-          {/* Defense & Strategic Systems */}
+          
+          {/* 1. Defense & Strategic Systems */}
           <motion.div
             variants={fadeInUp}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="p-6 border rounded-lg bg-white shadow-sm hover:shadow-md transition"
+            className="p-6 rounded-lg shadow-xl relative overflow-hidden text-white group"
+            style={{
+              backgroundImage: serviceBackgrounds.defense, 
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
           >
-            <h3 className="font-semibold text-gatec-navy text-xl mb-3">
-              Defense & Strategic Systems
-            </h3>
-            <p className="text-gray-600 mb-3">
-              We provide cutting-edge solutions to enhance national security, situational
-              awareness, and mission efficiency.
-            </p>
-            <ul className="text-sm text-gray-600 list-disc pl-5 space-y-1">
-              <li>Camera & Surveillance Systems</li>
-              <li>Radar & Detection Systems</li>
-              <li>Command & Control Centers (C2)</li>
-              <li>Drone & Anti-Drone Solutions</li>
-            </ul>
+            {/* Dark Overlay and Hover Effect */}
+            <div className="absolute inset-0 bg-gatec-navy/85 transition-all duration-500 group-hover:bg-gatec-navy/70"></div>
+            <div className="relative z-10 transition-transform duration-300 group-hover:scale-[1.01] group-hover:translate-x-1 group-hover:text-gatec-accent-light">
+              <h3 className="font-semibold text-white text-xl mb-3">
+                Defense & Strategic Systems
+              </h3>
+              <p className="text-gray-200 mb-3">
+                We provide cutting-edge solutions to enhance national security, situational
+                awareness, and mission efficiency.
+              </p>
+              <ul className="text-sm text-gray-200 list-disc pl-5 space-y-1">
+                <li>Camera & Surveillance Systems</li>
+                <li>Radar & Detection Systems</li>
+                <li>Command & Control Centers (C2)</li>
+                <li>Drone & Anti-Drone Solutions</li>
+              </ul>
+            </div>
           </motion.div>
 
-          {/* Cybersecurity & Cyber Defense */}
+          {/* 2. Cybersecurity & Cyber Defense */}
           <motion.div
             variants={fadeInUp}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="p-6 border rounded-lg bg-white shadow-sm hover:shadow-md transition"
+            className="p-6 rounded-lg shadow-xl relative overflow-hidden text-white group"
+            style={{
+              backgroundImage: serviceBackgrounds.cyber, 
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
           >
-            <h3 className="font-semibold text-gatec-navy text-xl mb-3">
-              Cybersecurity & Cyber Defense
-            </h3>
-            <p className="text-gray-600 mb-3">
-              Protecting digital assets through advanced, proactive, and resilient cybersecurity
-              frameworks.
-            </p>
-            <ul className="text-sm text-gray-600 list-disc pl-5 space-y-1">
-              <li>Security Operations Centers (SOC)</li>
-              <li>Network Protection</li>
-              <li>Endpoint Security</li>
-              <li>Penetration Testing & Security Audits</li>
-              <li>Incident Response & Recovery</li>
-            </ul>
+            {/* Dark Overlay and Hover Effect */}
+            <div className="absolute inset-0 bg-gatec-navy/85 transition-all duration-500 group-hover:bg-gatec-navy/70"></div>
+            <div className="relative z-10 transition-transform duration-300 group-hover:scale-[1.01] group-hover:translate-x-1 group-hover:text-gatec-accent-light">
+              <h3 className="font-semibold text-white text-xl mb-3">
+                Cybersecurity & Cyber Defense
+              </h3>
+              <p className="text-gray-200 mb-3">
+                Protecting digital assets through advanced, proactive, and resilient cybersecurity
+                frameworks.
+              </p>
+              <ul className="text-sm text-gray-200 list-disc pl-5 space-y-1">
+                <li>Security Operations Centers (SOC)</li>
+                <li>Network Protection</li>
+                <li>Endpoint Security</li>
+                <li>Penetration Testing & Security Audits</li>
+                <li>Incident Response & Recovery</li>
+              </ul>
+            </div>
           </motion.div>
 
-          {/* Telecommunications & Radiocommunications */}
+          {/* 3. Telecommunications & Radiocommunications */}
           <motion.div
             variants={fadeInUp}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="p-6 border rounded-lg bg-white shadow-sm hover:shadow-md transition"
+            className="p-6 rounded-lg shadow-xl relative overflow-hidden text-white group"
+            style={{
+              backgroundImage: serviceBackgrounds.telecom, 
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
           >
-            <h3 className="font-semibold text-gatec-navy text-xl mb-3">
-              Telecommunications & Radiocommunications
-            </h3>
-            <p className="text-gray-600 mb-3">
-              Ensuring seamless, reliable, and secure communication networks for mission-critical
-              operations.
-            </p>
-            <ul className="text-sm text-gray-600 list-disc pl-5 space-y-1">
-              <li>Fixed & Fiber Networks</li>
-              <li>VHF, TETRA, DMR & Trunking Systems</li>
-              <li>Radio Data & Mobile Networks</li>
-            </ul>
+            {/* Dark Overlay and Hover Effect */}
+            <div className="absolute inset-0 bg-gatec-navy/85 transition-all duration-500 group-hover:bg-gatec-navy/70"></div>
+            <div className="relative z-10 transition-transform duration-300 group-hover:scale-[1.01] group-hover:translate-x-1 group-hover:text-gatec-accent-light">
+              <h3 className="font-semibold text-white text-xl mb-3">
+                Telecommunications & Radiocommunications
+              </h3>
+              <p className="text-gray-200 mb-3">
+                Ensuring seamless, reliable, and secure communication networks for mission-critical
+                operations.
+              </p>
+              <ul className="text-sm text-gray-200 list-disc pl-5 space-y-1">
+                <li>Fixed & Fiber Networks</li>
+                <li>VHF, TETRA, DMR & Trunking Systems</li>
+                <li>Radio Data & Mobile Networks</li>
+              </ul>
+            </div>
           </motion.div>
 
-          {/* Critical Infrastructure & Equipment */}
+          {/* 4. Critical Infrastructure & Equipment */}
           <motion.div
             variants={fadeInUp}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="p-6 border rounded-lg bg-white shadow-sm hover:shadow-md transition"
+            className="p-6 rounded-lg shadow-xl relative overflow-hidden text-white group"
+            style={{
+              backgroundImage: serviceBackgrounds.infra, 
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
           >
-            <h3 className="font-semibold text-gatec-navy text-xl mb-3">
-              Critical Infrastructure & Equipment
-            </h3>
-            <p className="text-gray-600 mb-3">
-              Delivering end-to-end engineering and support for mission-critical infrastructure and
-              energy systems.
-            </p>
-            <ul className="text-sm text-gray-600 list-disc pl-5 space-y-1">
-              <li>Towers & Metal Structures</li>
-              <li>Power & UPS Systems</li>
-              <li>C2 Rooms & Data Centers</li>
-              <li>Audio-Visual & Video Systems</li>
-            </ul>
+            {/* Dark Overlay and Hover Effect */}
+            <div className="absolute inset-0 bg-gatec-navy/85 transition-all duration-500 group-hover:bg-gatec-navy/70"></div>
+            <div className="relative z-10 transition-transform duration-300 group-hover:scale-[1.01] group-hover:translate-x-1 group-hover:text-gatec-accent-light">
+              <h3 className="font-semibold text-white text-xl mb-3">
+                Critical Infrastructure & Equipment
+              </h3>
+              <p className="text-gray-200 mb-3">
+                Delivering end-to-end engineering and support for mission-critical infrastructure and
+                energy systems.
+              </p>
+              <ul className="text-sm text-gray-200 list-disc pl-5 space-y-1">
+                <li>Towers & Metal Structures</li>
+                <li>Power & UPS Systems</li>
+                <li>C2 Rooms & Data Centers</li>
+                <li>Audio-Visual & Video Systems</li>
+              </ul>
+            </div>
           </motion.div>
         </div>
 

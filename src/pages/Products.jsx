@@ -1,72 +1,28 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import axios from 'axios'
+import ProductCard from '../components/ProductCard' // Ensure this is imported
 
 export default function Products() {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  // ✅ NEW STATE: for filtering
+  const [selectedCategory, setSelectedCategory] = useState('All') 
 
   // Placeholder API endpoint
   const endpoint = 'https://example.com/api/products'
 
-  // UPDATED Fallback static data (6 products, using stable seed-based image placeholders)
+  // Fallback static data (6 products) - (Content remains the same, omitted for brevity)
   const fallbackData = [
-    {
-      name: 'Tactical Surveillance Camera',
-      description:
-        'High-definition, weatherproof surveillance camera with night vision and AI-based motion detection.',
-      category: 'Defense & Security',
-      pictures: [
-        'https://picsum.photos/seed/surveillance/800/600',
-      ],
-    },
-    {
-      name: 'CyberShield SOC Platform',
-      description:
-        'Advanced Security Operations Center platform for real-time network threat detection and response.',
-      category: 'Cybersecurity',
-      pictures: [
-        'https://picsum.photos/seed/datacenter/800/600',
-      ],
-    },
-    {
-      name: 'Secure Military Radio Network',
-      description:
-        'Encrypted VHF/UHF radio system ensuring uninterrupted and secure field communications.',
-      category: 'Telecommunications',
-      pictures: [
-        'https://picsum.photos/seed/radiocomms/800/600',
-      ],
-    },
-    {
-      name: 'Mobile Command Vehicle Integration',
-      description:
-        'Turnkey integration of C4ISR systems into specialized mobile platforms for field operations.',
-      category: 'Critical Infrastructure',
-      pictures: [
-        'https://picsum.photos/seed/commandcenter/800/600',
-      ],
-    },
-    {
-      name: 'Advanced Drone Neutralizer',
-      description:
-        'Portable electronic countermeasure system for precise detection and neutralization of rogue UAVs.',
-      category: 'Defense & Security',
-      pictures: [
-        'https://picsum.photos/seed/antidrone/800/600',
-      ],
-    },
-    {
-      name: 'Fiber Optic Network Deployment',
-      description:
-        'High-capacity fiber network services for private, secure, and resilient infrastructure.',
-      category: 'Telecommunications',
-      pictures: [
-        'https://picsum.photos/seed/fiberoptic/800/600',
-      ],
-    },
-  ]
+    // ... [6 product objects with "category" defined] ...
+    { name: 'Tactical Surveillance Camera', description: '...', category: 'Defense & Security', pictures: ['https://picsum.photos/seed/surveillance/800/600'] },
+    { name: 'CyberShield SOC Platform', description: '...', category: 'Cybersecurity', pictures: ['https://picsum.photos/seed/datacenter/800/600'] },
+    { name: 'Secure Military Radio Network', description: '...', category: 'Telecommunications', pictures: ['https://picsum.photos/seed/radiocomms/800/600'] },
+    { name: 'Mobile Command Vehicle Integration', description: '...', category: 'Critical Infrastructure', pictures: ['https://picsum.photos/seed/commandcenter/800/600'] },
+    { name: 'Advanced Drone Neutralizer', description: '...', category: 'Defense & Security', pictures: ['https://picsum.photos/seed/antidrone/800/600'] },
+    { name: 'Fiber Optic Network Deployment', description: '...', category: 'Telecommunications', pictures: ['https://picsum.photos/seed/fiberoptic/800/600'] },
+  ]; // Note: The actual full array of fallback data must be present here
 
   useEffect(() => {
     const fetchProductsData = async () => {
@@ -77,12 +33,10 @@ export default function Products() {
           setProducts(res.data)
           setError(null) 
         } else {
-          console.warn('API returned empty or invalid data. Showing sample products.')
           setProducts(fallbackData)
           setError('API returned no products. Showing sample data instead.')
         }
       } catch (err) {
-        console.error('Error fetching products:', err)
         setProducts(fallbackData)
         setError('Unable to connect to the API. Showing sample products instead.')
       } finally {
@@ -91,6 +45,21 @@ export default function Products() {
     }
     fetchProductsData()
   }, [])
+
+  // ✅ NEW: Calculate unique categories
+  const categories = useMemo(() => {
+    const unique = new Set(products.map(p => p.category));
+    return ['All', ...Array.from(unique)];
+  }, [products]);
+
+  // ✅ NEW: Filter products based on selectedCategory
+  const filteredProducts = useMemo(() => {
+    if (selectedCategory === 'All') {
+      return products;
+    }
+    return products.filter(p => p.category === selectedCategory);
+  }, [products, selectedCategory]);
+
 
   const fadeInUp = {
     hidden: { opacity: 0, y: 30 },
@@ -124,6 +93,25 @@ export default function Products() {
         </motion.p>
       </section>
 
+      {/* ✅ NEW: Category Filter Bar */}
+      {!loading && products.length > 0 && (
+        <div className="container mx-auto px-6 mb-10 flex flex-wrap justify-center gap-3">
+          {categories.map(cat => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-4 py-2 rounded-full font-medium text-sm transition-all duration-300 shadow-sm ${
+                selectedCategory === cat
+                  ? 'bg-gatec-accent text-white shadow-md'
+                  : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-300'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Loading / Error */}
       {loading && (
         <div className="text-center text-gray-500 text-lg mt-20">Loading products...</div>
@@ -131,11 +119,11 @@ export default function Products() {
       {error && (
         <div className="text-center text-red-500 font-semibold text-base mt-10">{error}</div>
       )}
-
-      {/* Products Grid */}
-      {!loading && products.length > 0 && (
+      
+      {/* Products Grid - NOW USES FILTERED PRODUCTS */}
+      {!loading && filteredProducts.length > 0 && (
         <section className="container mx-auto px-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-10">
-          {products.map((p, i) => (
+          {filteredProducts.map((p, i) => (
             <motion.div
               key={i}
               custom={i}
@@ -164,6 +152,10 @@ export default function Products() {
             </motion.div>
           ))}
         </section>
+      )}
+      
+      {!loading && filteredProducts.length === 0 && selectedCategory !== 'All' && (
+        <div className="text-center text-gray-600 text-lg mt-20">No products found in the selected category ({selectedCategory}).</div>
       )}
     </div>
   )

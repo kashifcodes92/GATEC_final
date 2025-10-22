@@ -1,24 +1,56 @@
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
-import axios from 'axios'
-import { MapPin, Phone, Mail, Linkedin, Globe, Facebook, Twitter, Youtube } from 'lucide-react' // ✅ Import new icons
+import { postContact } from '../api' 
+import { MapPin, Phone, Mail, Linkedin, Globe, Facebook, Twitter, Youtube } from 'lucide-react'
 
 export default function Contact() {
   const [form, setForm] = useState({ company: '', phone: '', object: '' })
   const [status, setStatus] = useState(null)
+  const [errors, setErrors] = useState({})
 
-  // Placeholder endpoint (replace with your real one)
-  const endpoint = 'https://example.com/api/contact'
+  // Phone number validation function
+  const validatePhone = (input) => {
+    // Sanitize: Allow only digits, spaces, hyphens, and parentheses
+    const cleaned = input.replace(/[^0-9\s\-\(\)]/g, '');
+    
+    // Limit length (maximum 20 characters)
+    const truncated = cleaned.substring(0, 20);
+    
+    return truncated;
+  };
+
+  const handlePhoneChange = (e) => {
+    const value = e.target.value;
+    const cleanedValue = validatePhone(value);
+    
+    // Clear error on change if it was previously set
+    if (errors.phone) {
+        setErrors(prev => ({ ...prev, phone: '' }));
+    }
+    setForm(prev => ({ ...prev, phone: cleanedValue }));
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
+    
+    // Final client-side digit count check
+    const digitCount = form.phone.replace(/[^0-9]/g, '').length;
+    if (digitCount < 7) {
+        setErrors({ phone: 'Please enter a valid phone number (at least 7 digits).' });
+        return;
+    }
+    
     try {
       setStatus('loading')
-      const res = await axios.post(endpoint, form)
-      if (res.status === 200) {
+      // Call the postContact function which uses the correct API endpoint
+      const res = await postContact(form) 
+      if (res.status === 200 || res.status === 201) { 
         setStatus('success')
         setForm({ company: '', phone: '', object: '' })
-      } else throw new Error('Unexpected response')
+        setErrors({})
+      } else {
+        throw new Error(`Unexpected status code: ${res.status}`)
+      }
     } catch (error) {
       console.error('Error submitting contact form:', error)
       setStatus('error')
@@ -34,7 +66,7 @@ export default function Contact() {
     }),
   }
   
-  // Reusable component for cleaner social link rendering
+  // Local component for cleaner social link rendering
   const SocialLinkIcon = ({ Icon, href }) => (
     <a
       href={href}
@@ -102,12 +134,18 @@ export default function Contact() {
                 Phone Number
               </label>
               <input
-                type="text"
+                type="tel" 
                 value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="mt-1 w-full border border-gray-300 px-4 py-2 rounded-md focus:ring-2 focus:ring-gatec-accent focus:outline-none"
+                onChange={handlePhoneChange}
+                className={`mt-1 w-full border px-4 py-2 rounded-md focus:ring-2 focus:ring-gatec-accent focus:outline-none ${
+                    errors.phone ? 'border-red-500' : 'border-gray-300'
+                }`}
                 required
               />
+              {/* Error Message Display */}
+              {errors.phone && (
+                  <p className="text-red-500 text-xs mt-1">{errors.phone}</p>
+              )}
             </div>
 
             <div>
@@ -178,7 +216,7 @@ export default function Contact() {
             </li>
           </ul>
 
-          {/* ✅ Social Links - ALL INCLUDED */}
+          {/* Social Links */}
           <div className="flex gap-4 mt-8">
             <SocialLinkIcon Icon={Linkedin} href="https://linkedin.com/company/gatec" />
             <SocialLinkIcon Icon={Facebook} href="https://facebook.com/gatec" />

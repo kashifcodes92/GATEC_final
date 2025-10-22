@@ -7,7 +7,7 @@ export default function BackToTop() {
   // Detect scroll depth
   useEffect(() => {
     const handleScroll = () => {
-      // Show after 400px scroll for a real project, but set to 50px for easy testing
+      // Set to 50px for easy visibility test across all pages
       setIsVisible(window.scrollY > 50) 
     }
     window.addEventListener('scroll', handleScroll)

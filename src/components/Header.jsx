@@ -7,8 +7,8 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
-  // Determine if we are on the Home page
-  const isHomePage = loc.pathname === '/'
+  // Determine if we are on the Home page (checking for all hash variations)
+  const isHomePage = loc.pathname === '/' || loc.pathname === '/#/' || loc.pathname === ''
 
   // Detect scroll position
   useEffect(() => {
@@ -28,7 +28,7 @@ export default function Header() {
     restDelta: 0.001,
   })
 
-  // ADJUSTED CLASS LOGIC: Force dark header on non-home pages
+  // Logic: Force dark header on all pages except the very top of the Home page
   const headerClass = isHomePage && !isScrolled
     ? 'bg-transparent' 
     : 'bg-gatec-navy/95 shadow-lg backdrop-blur-sm' 
@@ -47,13 +47,12 @@ export default function Header() {
       />
 
       <div className="container mx-auto px-6 py-4 flex items-center justify-between">
-        {/* Logo + Glow Wrapper */}
+        {/* Logo + Brand */}
         <Link to="/" className="flex items-center gap-3 relative">
           <motion.div
             className="relative flex items-center justify-center"
             whileHover={{ scale: 1.05 }}
           >
-            {/* Soft glow aura */}
             <div className="absolute inset-0 blur-lg bg-gatec-accent/30 rounded-full opacity-60"></div>
 
             <motion.img
@@ -126,7 +125,8 @@ export default function Header() {
 }
 
 function NavLink({ loc, to, label, mobile = false }) {
-  const active = loc.pathname === to
+  // Logic checks both pathname and hash for active state with HashRouter
+  const active = loc.pathname === to || loc.hash === `#${to}`
   const baseStyle =
     'font-medium transition-colors duration-300 ' +
     (mobile ? 'py-2 border-b border-gray-700 last:border-none' : '')
